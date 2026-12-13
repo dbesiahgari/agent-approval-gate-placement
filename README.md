@@ -32,7 +32,7 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.lock.txt
 ```
 
-## Rebuild the paper from the released data (no AWS needed)
+## Rebuild the results from the released data (no AWS needed)
 
 ```bash
 .venv/bin/python -m scripts.analysis.analyze
@@ -40,15 +40,13 @@ uv pip install --python .venv/bin/python -r requirements.lock.txt
 .venv/bin/python -m scripts.analysis.second_model
 .venv/bin/python -m scripts.analysis.figures
 .venv/bin/python -m scripts.analysis.write_results_md
-.venv/bin/python -m scripts.manuscript.build
-.venv/bin/python -m scripts.manuscript.audit_numbers
 ```
 
-`analyze.py` reads `results/episodes.jsonl` and `results/bedrock-usage.csv` and writes every derived table; bootstrap seed 9091. `build.py` reads only those tables and the figures. `python -m scripts.manuscript.check_citations` reruns the reference check (it needs internet).
+`analyze.py` reads `results/episodes.jsonl` and `results/bedrock-usage.csv` and writes every derived table; bootstrap seed 9091.
 
 ## Rerun the experiments (needs AWS)
 
-You need an AWS account with Bedrock model access to Claude Haiku 4.5 (inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`) and gpt-oss-120b (`openai.gpt-oss-120b-1:0`) in us-west-2, and an AWS CLI profile named `agent-approval-gate-placement-bedrock` (set in `scripts/hitl/core.py`). Only `bedrock:InvokeModel` is used, through the Converse API. If your credentials carry a session policy, it must name both the Haiku inference-profile ARN and its foundation-model ARNs, or Haiku calls are refused. The original runs cost an estimated USD 47.17 in total (tokens at list prices); see `results.md` section R10.
+You need an AWS account with Bedrock model access to Claude Haiku 4.5 (inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`) and gpt-oss-120b (`openai.gpt-oss-120b-1:0`) in us-west-2, and an AWS CLI profile named `agent-approval-gate-placement-bedrock` (set in `scripts/hitl/core.py`). Only `bedrock:InvokeModel` is used, through the Converse API. If your credentials carry a session policy, it must name both the Haiku inference-profile ARN and its foundation-model ARNs, or Haiku calls are refused. The original runs cost an estimated USD 65.96 in total (tokens at list prices); see `results.md` section R10.
 
 Move the released results aside first, because `run.py` skips episodes already in `results/episodes.jsonl`:
 
