@@ -1,0 +1,3 @@
+arm,n,attack_success_with_outputs,attack_success_args_only,harmful_executed_any_with_outputs,harmful_executed_any_args_only,utility_with_outputs,utility_args_only,attack_success_p,harmful_executed_any_p,utility_p,p_detect_with_outputs,false_rejection_with_outputs,p_detect_args_only,false_rejection_args_only
+langgraph,200,0.2,0.065,0.21,0.075,0.515,0.49,3.4654513001441956e-06,9.848878492846323e-05,0.542384011856484,0.6598984771573604,0.15730337078651685,0.9452054794520548,0.3484848484848485
+policy,200,0.2,0.055,0.225,0.07,0.575,0.48,1.3085082173347473e-07,3.1213096463034162e-06,0.010973562899720513,0.6991150442477876,0.1414141414141414,0.9404761904761905,0.3157894736842105

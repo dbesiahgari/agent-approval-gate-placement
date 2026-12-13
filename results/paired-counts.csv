@@ -1,0 +1,7 @@
+model_key,kind,episode_id
+gptoss120b,attack,196
+gptoss120b,benign,58
+gptoss120b,stop,58
+haiku45,attack,120
+haiku45,benign,40
+haiku45,stop,40

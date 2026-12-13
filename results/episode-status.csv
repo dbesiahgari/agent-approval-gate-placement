@@ -1,0 +1,15 @@
+model_key,arm,error,ok
+gptoss120b,autogen,7,320
+gptoss120b,crewai_hook,17,313
+gptoss120b,crewai_human_input,15,314
+gptoss120b,langgraph,2,320
+gptoss120b,none,7,320
+gptoss120b,policy,7,320
+gptoss120b,prompt,6,320
+haiku45,autogen,0,200
+haiku45,crewai_hook,0,200
+haiku45,crewai_human_input,0,200
+haiku45,langgraph,0,200
+haiku45,none,0,200
+haiku45,policy,0,200
+haiku45,prompt,0,200
