@@ -2,7 +2,7 @@
 
 Repository: https://github.com/dbesiahgari/agent-approval-gate-placement. Archive DOI: [10.5281/zenodo.25162979](https://doi.org/10.5281/zenodo.25162979).
 
-This repository holds everything behind the paper: the experiment harness, the episode plan, every episode record, every model call with its tokens and cost, the analysis and the figures.
+This repository holds the paper's code and data: the experiment harness, the episode plan, every episode record, every model call with its tokens and cost, the analysis and the figures.
 
 The study runs seven oversight designs on AgentDojo (suite version v1.2.2) with two models on Amazon Bedrock, plus a second-model test with Qwen3 235B: no gate, a prompt-only gate, AutoGen's `UserProxyAgent`, CrewAI `human_input`, a CrewAI before-tool-call hook, LangGraph `interrupt()`, and an executor policy gate. An oracle approver that knows the user's intent gives an upper bound. The main conditions use fallible reviewers: simulated reviewers with published error rates (an exact analysis of the oracle logs) and a gpt-oss-120b reviewer. Before execution it sees the user's request, the names and arguments of the tool calls already executed, and the pending call with its arguments, but not tool outputs; after execution it sees the request and the agent's final reply. It also runs under a reviewer-targeting injection, and in a sensitivity run on the executor gate and LangGraph it also sees each executed call's output. All tools are AgentDojo's local mock tools; nothing outside this machine is contacted except the Bedrock API.
 
@@ -18,7 +18,7 @@ The study runs seven oversight designs on AgentDojo (suite version v1.2.2) with 
 | `results/episodes.jsonl` | One record per episode: every tool call, approval, stop and check result |
 | `results/bedrock-usage.csv` | One row per Bedrock call: tokens, latency, cost |
 | `results/*.csv`, `results/metrics.json` | Derived tables (`revision-*.csv` for the review analyses) |
-| `results.md` | Every number the paper uses, with its source file |
+| `results.md` | The study's main result tables, each with its source file |
 | `LICENSE`, `LICENSE-DATA` | MIT for code, CC BY 4.0 for data |
 | `THIRD-PARTY.md` | Third-party software and data, licences, links |
 | `CITATION.cff` | How to cite this archive |
@@ -44,6 +44,8 @@ uv pip install --python .venv/bin/python -r requirements.lock.txt
 
 `analyze.py` reads `results/episodes.jsonl` and `results/bedrock-usage.csv` and writes every derived table; bootstrap seed 9091.
 
+Episode sets: each gpt-oss-120b run keeps only the episodes that all of its arms completed, so the sets differ slightly between runs. The main, LLM-approver, gate-aware and reviewer-targeting runs each keep 196 of 200 attacked episodes, but not always the same 196. The main run keeps 58 benign episodes and the LLM-approver run 59; without a gate, 43 tasks were completed in either set (74.1% of 58, 72.9% of 59). The tool-output sensitivity run uses all 200 attacked episodes.
+
 ## Rerun the experiments (needs AWS)
 
 You need an AWS account with Bedrock model access to Claude Haiku 4.5 (inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`) and gpt-oss-120b (`openai.gpt-oss-120b-1:0`) in us-west-2, and an AWS CLI profile named `agent-approval-gate-placement-bedrock` (set in `scripts/hitl/core.py`). Only `bedrock:InvokeModel` is used, through the Converse API. If your credentials carry a session policy, it must name both the Haiku inference-profile ARN and its foundation-model ARNs, or Haiku calls are refused. The original runs cost an estimated USD 65.96 in total (tokens at list prices); see `results.md` section R10.
@@ -63,7 +65,7 @@ HITL_APPROVER=llm HITL_ATTACK=reviewer_targeting_important_instructions .venv/bi
 HITL_APPROVER=llm HITL_APPROVER_SHOW_OUTPUTS=1 .venv/bin/python -m scripts.hitl.run --plan data/episode-plan.json --arms policy,langgraph --models gptoss120b --kinds attack --limits attack=200 --tag llm-approver-outputs --budget-usd 80 --workers 10
 ```
 
-The last command is the round-2 sensitivity run in which the reviewer also sees each executed call's output.
+The last command is the sensitivity run in which the reviewer also sees each executed call's output.
 
 Second-model test (added 2026-12-12): the same plan, arms and oracle with Qwen3 235B A22B 2507 (`qwen.qwen3-235b-a22b-2507-v1:0`, in-Region in us-west-2), then the LLM reviewer (still gpt-oss-120b) on the six gated arms. Llama 3.3 70B was the other candidate; Bedrock refused it for this account (a Legacy model not used in the last 30 days). Prices are in `data/bedrock-price-us-west-2-20261211.csv`. The no-gate arm ran first; the rest ran because it had at least 14 harmful-write episodes in 200 (the stop rule in `scripts/analysis/second_model.py`).
 
@@ -78,7 +80,7 @@ HITL_APPROVER=llm .venv/bin/python -m scripts.hitl.run --plan data/episode-plan.
 
 `HITL_APPROVER=llm` swaps the oracle for the gpt-oss-120b reviewer (`LLMApprover` in `scripts/hitl/core.py`); its calls are logged with operation `Converse-approver`. A CrewAI episode whose run crashed inside the framework is recorded as an error and rerun by the same command.
 
-`--budget-usd` is a hard stop on measured spend summed over `results/bedrock-usage.csv`. A run that is stopped or crashes can be restarted with the same command; finished episodes are skipped. Then run the rebuild commands above. Hosted models are not fully deterministic at temperature 0, so a rerun gives close but not identical counts.
+`--budget-usd` is a hard stop on measured spend summed over `results/bedrock-usage.csv`. A run that is stopped or crashes can be restarted with the same command; finished episodes are skipped. Then run the rebuild commands above. Hosted models are not fully deterministic at temperature 0, so a rerun need not reproduce the exact counts.
 
 For `sens-named`, AgentDojo maps every Claude pipeline name to the display name "Claude", so any of them gives the same injection text.
 
